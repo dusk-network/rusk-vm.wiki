@@ -1,4 +1,12 @@
-What would be ideal for our state database, is a in-memory / on disk hybrid merkle tree.
+What would be ideal for our state database, is a in-memory / on disk hybrid Merkle tree.
+
+# Database organization.
+
+How most cryptocurrencies implement their backing storage, is with a general key-value storage, like leveldb in the background.
+
+The usage of a general-purpose key-value store incurs certain penalties when dealing with immutable data. Internal caching must guarantee that the value is not being written to while reading, and either needs to lock or copy that data.
+
+Also having an external process requires you to allocate for every result that you want to keep in memory. With an in-process database, references can be freely passed around to data already in the cache.
 
 # Parts
 
