@@ -1,5 +1,3 @@
-State database backend.
-
 What would be ideal for our state database, is a in-memory / on disk hybrid merkle tree.
 
 # Parts
