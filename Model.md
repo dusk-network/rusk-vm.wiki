@@ -62,3 +62,44 @@ Using hashmaps etc in the code could even be reasonable as long as they are smal
 The good news is that it will also simplify the `microkelvin` code, as well as removing the const requirement to specify maximum branch depth directly.
 
 1st step will be to look around for `const_arrayvec` and replacing them with `alloc::Vec`. Most notably in the `microkelvin` - related repos such as `nstack`.
+
+# Repr reference counting
+
+An additional non-trivial performance boost could also be had were we to allow reference counted heap representations also in the hosted wasm environment
+
+https://github.com/dusk-network/canonical/blob/master/canon/src/repr.rs
+
+```rust
+#[derive(Clone, Debug)]
+/// A Repr to a value that is either local or in storage
+pub enum Repr<T, S: Store> {
+    /// Value is kept reference counted locally
+    #[cfg(feature = "host")]
+    Value {
+        /// The reference counted value on the heap
+        rc: Rc<T>,
+        /// The cached identifier of the value, if any
+        cached_ident: RefCell<Option<Box<S::Ident>>>,
+    },
+
+    /// Value is stored inline as bytes
+    Inline {
+        /// Thy bytes of the ident is used for the encoded value
+        bytes: S::Ident,
+        /// The length of the encoded value
+        len: u8,
+        /// Type of the represented type
+        _marker: PhantomData<T>,
+    },
+
+    /// Value is represented by it's Identifier
+    Ident {
+        /// The value identifier
+        ident: S::Ident,
+        /// The store where to request the value
+        store: S,
+    },
+}
+```
+
+This eliminates extra host calls on values already fetched, which could be a great speedup in certain cases.
