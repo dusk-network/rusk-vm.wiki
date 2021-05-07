@@ -1,5 +1,5 @@
 
-# Announcing rusk-vm 0.x
+# Announcing rusk-vm 0.6.0-rc
 
 Smart contracts in dusk network are powered by rusk-vm.
 
