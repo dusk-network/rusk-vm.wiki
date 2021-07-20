@@ -10,6 +10,8 @@ This leads to a lot of byte copying on each call, which can contribute to the ga
 
 One million gas is used solely for decoding the nested map structure.
 
+Putting large fields behind another level of microkelvin::Link annotations can help reduce the size of structs.
+
 # 2. Mind the size of arguments
 
 At the moment the struct size of `Call` is 1312, and the encoded size 2526.
