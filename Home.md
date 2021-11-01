@@ -27,206 +27,134 @@ The differences between the EVM and Rusk VM are listed below:
 
 *Opcode* (an abbreviation of *operation code*) is a machine language instuction specifying the operation to be performed.
 
-Wasm defines 172 different opcodes in the specification. However, a number of the Wasm-native opcodes were omitted from the Rusk VM specification due to being related to floating-point arithmetic (which is not supported by Rusk VM, due to the deterministic nature of the underlying protocol). Therefore, Rusk VM supports 95 opcodes grouped into 17 instruction types:
+[pwasm-utils](https://github.com/paritytech/wasm-utils) defines 172 different opcodes, however, a number of native opcodes were omitted from the Rusk VM specification due to being related to floating-point arithmetic (which is not supported by Rusk VM, due to the deterministic nature of the underlying protocol). Therefore, Rusk VM supports 104 opcodes grouped into 16 instruction types:
 
 - Unreachable
 - Nop
-- Control Flow
+- ControlFlow
 - Local
 - Global
 - Load
 - Store
-- Current Memory
-- Grow Memory
+- CurrentMemory
+- GrowMemory
 - Const
-- Integer Comparison
+- IntegerComparison
 - Bit
 - Add
 - Mul
 - Div
 - Conversion
-- Reinterpretation
 
-The supported opcodes are categorized below.
+The supported opcodes are listed below.
 
-### Unreachable
+| Instruction | Opcode | Instruction-Type |
+| --- | --- | --- |
+| UNREACHABLE | `0x00` | Unreachable |
+| NOP | `0x01` | Nop |
+| BLOCK | `0x02` | ControlFlow |
+| LOOP | `0x03` | ControlFlow |
+| IF | `0x04` | ControlFlow |
+| ELSE | `0x05` | ControlFlow |
+| END | `0x0b` | ControlFlow |
+| BR | `0x0c` | ControlFlow |
+| BRIF | `0x0d` | ControlFlow |
+| BRTABLE | `0x0e` | ControlFlow |
+| RETURN | `0x0f` | ControlFlow |
+| CALL | `0x10` | ControlFlow |
+| CALLINDIRECT | `0x11` | ControlFlow |
+| DROP | `0x1a` | ControlFlow |
+| SELECT | `0x1b` | ControlFlow |
+| GETLOCAL | `0x20` | Local |
+| SETLOCAL | `0x21` | Local |
+| TEELOCAL | `0x22` | Local |
+| GETGLOBAL | `0x23` | Global |
+| SETGLOBAL | `0x24` | Global |
+| I32LOAD | `0x28` | Load |
+| I64LOAD | `0x29` | Load |
+| I32LOAD8S | `0x2c` | Load |
+| I32LOAD8U | `0x2d` | Load |
+| I32LOAD16S | `0x2e` | Load |
+| I32LOAD16U | `0x2f` | Load |
+| I64LOAD8S | `0x30` | Load |
+| I64LOAD8U | `0x31` | Load |
+| I64LOAD16S | `0x32` | Load |
+| I64LOAD16U | `0x33` | Load |
+| I64LOAD32S | `0x34` | Load |
+| I64LOAD32U | `0x35` | Load |
+| I32STORE | `0x36` | Store |
+| I64STORE | `0x37` | Store |
+| I32STORE8 | `0x3a` | Store |
+| I32STORE16 | `0x3b` | Store |
+| I64STORE8 | `0x3c` | Store |
+| I64STORE16 | `0x3d` | Store |
+| I64STORE32 | `0x3e` | Store |
+| CURRENTMEMORY | `0x3f` | CurrentMemory |
+| GROWMEMORY | `0x40` | GrowMemory |
+| I32CONST | `0x41` | Const |
+| I64CONST | `0x42` | Const |
+| I32EQZ | `0x45` | IntegerComparison |
+| I32EQ | `0x46` | IntegerComparison |
+| I32NE | `0x47` | IntegerComparison |
+| I32LTS | `0x48` | IntegerComparison |
+| I32LTU | `0x49` | IntegerComparison |
+| I32GTS | `0x4a` | IntegerComparison |
+| I32GTU | `0x4b` | IntegerComparison |
+| I32LES | `0x4c` | IntegerComparison |
+| I32LEU | `0x4d` | IntegerComparison |
+| I32GES | `0x4e` | IntegerComparison |
+| I32GEU | `0x4f` | IntegerComparison |
+| I64EQZ | `0x50` | IntegerComparison |
+| I64EQ | `0x51` | IntegerComparison |
+| I64NE | `0x52` | IntegerComparison |
+| I64LTS | `0x53` | IntegerComparison |
+| I64LTU | `0x54` | IntegerComparison |
+| I64GTS | `0x55` | IntegerComparison |
+| I64GTU | `0x56` | IntegerComparison |
+| I64LES | `0x57` | IntegerComparison |
+| I64LEU | `0x58` | IntegerComparison |
+| I64GES | `0x59` | IntegerComparison |
+| I64GEU | `0x5a` | IntegerComparison |
+| I32CLZ | `0x67` | Bit |
+| I32CTZ | `0x68` | Bit |
+| I32POPCNT | `0x69` | Bit |
+| I32ADD | `0x6a` | Add |
+| I32SUB | `0x6b` | Add |
+| I32MUL | `0x6c` | Mul |
+| I32DIVS | `0x6d` | Div |
+| I32DIVU | `0x6e` | Div |
+| I32REMS | `0x6f` | Div |
+| I32REMU | `0x70` | Div |
+| I32AND | `0x71` | Bit |
+| I32OR | `0x72` | Bit |
+| I32XOR | `0x73` | Bit |
+| I32SHL | `0x74` | Bit |
+| I32SHRS | `0x75` | Bit |
+| I32SHRU | `0x76` | Bit |
+| I32ROTL | `0x77` | Bit |
+| I32ROTR | `0x78` | Bit |
+| I64CLZ | `0x79` | Bit |
+| I64CTZ | `0x7a` | Bit |
+| I64POPCNT | `0x7b` | Bit |
+| I64ADD | `0x7c` | Add |
+| I64SUB | `0x7d` | Add |
+| I64MUL | `0x7e` | Mul |
+| I64DIVS | `0x7f` | Div |
+| I64DIVU | `0x80` | Div |
+| I64REMS | `0x81` | Div |
+| I64REMU | `0x82` | Div |
+| I64AND | `0x83` | Bit |
+| I64OR | `0x84` | Bit |
+| I64XOR | `0x85` | Bit |
+| I64SHL | `0x86` | Bit |
+| I64SHRS | `0x87` | Bit |
+| I64SHRU | `0x88` | Bit |
+| I64ROTL | `0x89` | Bit |
+| I64ROTR | `0x8a` | Bit |
+| I32WRAPI64 | `0xa7` | Conversion |
+| I64EXTENDSI32 | `0xac` | Conversion |
+| I64EXTENDUI32 | `0xad` | Conversion |
 
-| Instruction | Opcode |
-| --- | --- |
-| UNREACHABLE | `0x00` | 
-
-### NOP
-
-| Instruction | Opcode |
-| --- | --- |
-| NOP | `0x01` |
-
-### Control Flow
-
-| Instruction | Opcode |
-| --- | --- |
-| BLOCK | `0x02` | 
-| LOOP | `0x03` | 
-| IF | `0x04` | 
-| ELSE | `0x05` | 
-| END | `0x0b` | 
-| BR | `0x0c` | 
-| BRIF | `0x0d` | 
-| BRTABLE | `0x0e` | 
-| RETURN | `0x0f` | 
-| CALL | `0x10` | 
-| CALLINDIRECT | `0x11` | 
-| DROP | `0x1a` | 
-| SELECT | `0x1b` | 
-
-### Local
-
-| Instruction | Opcode |
-| --- | --- |
-| GETLOCAL | `0x20` | 
-| SETLOCAL | `0x21` | 
-| TEELOCAL | `0x22` | 
-
-### Global
-
-| Instruction | Opcode |
-| --- | --- |
-| GETGLOBAL | `0x23` | 
-| SETGLOBAL | `0x24` | 
-
-### Load
-
-| Instruction | Opcode |
-| --- | --- |
-| I32LOAD | `0x28` | 
-| I64LOAD | `0x29` | 
-| I32LOAD8S | `0x2c` | 
-| I32LOAD8U | `0x2d` | 
-| I32LOAD16S | `0x2e` | 
-| I32LOAD16U | `0x2f` | 
-| I64LOAD8S | `0x30` | 
-| I64LOAD8U | `0x31` | 
-| I64LOAD16S | `0x32` | 
-| I64LOAD16U | `0x33` | 
-| I64LOAD32S | `0x34` | 
-| I64LOAD32U | `0x35` | 
-
-### Store
-
-| Instruction | Opcode |
-| --- | --- |
-| I32STORE | `0x36` | 
-| I64STORE | `0x37` | 
-| I32STORE8 | `0x3a` | 
-| I32STORE16 | `0x3b` | 
-| I64STORE8 | `0x3c` | 
-| I64STORE16 | `0x3d` | 
-| I64STORE32 | `0x3e` | 
-
-### Current Memory
-
-| Instruction | Opcode |
-| --- | --- |
-| CURRENTMEMORY | `0x3f` | 
-
-### Grow Memory
-
-| Instruction | Opcode |
-| --- | --- |
-
-### Const
-
-| Instruction | Opcode |
-| --- | --- |
-| I32CONST | `0x41` | 
-| I64CONST | `0x42` | 
-
-### Integer Comparison
-
-| Instruction | Opcode |
-| --- | --- |
-| I32EQZ | `0x45` | 
-| I32EQ | `0x46` | 
-| I32NE | `0x47` | 
-| I32LTS | `0x48` | 
-| I32LTU | `0x49` | 
-| I32GTS | `0x4a` | 
-| I32GTU | `0x4b` | 
-| I32LES | `0x4c` | 
-| I32LEU | `0x4d` | 
-| I32GES | `0x4e` | 
-| I32GEU | `0x4f` | 
-| I64EQZ | `0x50` | 
-| I64EQ | `0x51` | 
-| I64NE | `0x52` | 
-| I64LTS | `0x53` | 
-| I64LTU | `0x54` | 
-| I64GTS | `0x55` | 
-| I64GTU | `0x56` | 
-| I64LES | `0x57` | 
-| I64LEU | `0x58` | 
-| I64GES | `0x59` | 
-| I64GEU | `0x5a` | 
-
-### Bit
-
-| Instruction | Opcode |
-| --- | --- |
-| I32CLZ | `0x67` | 
-| I32CTZ | `0x68` | 
-| I32POPCNT | `0x69` | 
-| I64AND | `0x83` | 
-| I64OR | `0x84` | 
-| I64XOR | `0x85` | 
-| I64SHL | `0x86` | 
-| I64SHRS | `0x87` | 
-| I64SHRU | `0x88` | 
-| I64ROTL | `0x89` | 
-| I64ROTR | `0x8a` | 
-
-### Add
-
-| Instruction | Opcode |
-| --- | --- |
-| I32ADD | `0x6a` | 
-| I32SUB | `0x6b` | 
-| I64ADD | `0x7c` | 
-| I64SUB | `0x7d` | 
-
-### Mul
-
-| Instruction | Opcode |
-| --- | --- |
-| I32MUL | `0x6c` | 
-| I64MUL | `0x7e` | 
-
-### Div
-
-| Instruction | Opcode |
-| --- | --- |
-| I32DIVS | `0x6d` | 
-| I32DIVU | `0x6e` | 
-| I32REMS | `0x6f` | 
-| I32REMU | `0x70` | 
-| I64DIVS | `0x7f` | 
-| I64DIVU | `0x80` | 
-| I64REMS | `0x81` | 
-| I64REMU | `0x82` | 
-
-### Conversion
-
-| Instruction | Opcode |
-| --- | --- |
-| I32WRAPI64 | `0xa7` | 
-| I64EXTENDSI32 | `0xac` | 
-| I64EXTENDUI32 | `0xad` | 
-
-### Reinterpretation
-
-| Instruction | Opcode |
-| --- | --- |
-| I32REINTERPRETF32 | `0xbc` | 
-| I64REINTERPRETF64 | `0xbd` | 
 
 ## External Modules
 
@@ -247,7 +175,7 @@ Cryptography external modules enable Rusk VM to natively support cryptographic o
 | Module | Input | Output | Description |
 | --- | --- | --- | --- |
 | POSEIDON_HASH | `Vec<BlsScalar>` | `BlsScalar` | Zero-knowledge-friendly hash function (Poseidon). |
-| VERIFY_PROOF | `Vec<u8>, Vec<u8>; Vec<PublicInput>` | `bool` | Zero-knowledge proof (PLONK) verification function. |
+| VERIFY_PROOF | `Vec<u8>; Vec<u8>; Vec<PublicInput>` | `bool` | Zero-knowledge proof (PLONK) verification function. |
 | VERIFY_SCHNORR_SIGN | `Signature; PublicKey; BlsScalar` | `bool` | Cryptographic signature (Schnorr) verification function. |
 
 ### Storage
@@ -265,7 +193,7 @@ Context external modules enable Rusk VM to be context-aware, as well as being ca
 
 | Module | Input | Output | Description |
 | --- | --- | --- | --- |
-| CALLER | - | `ContractId` | Returns the address of the smart contract responsible for instantiating the instance (if . |
+| CALLER | - | `ContractId` | Returns the address of the smart contract responsible for creating the current instance. |
 | CALLEE | - | `ContractId` | Returns the address of the smart contract being executed by the instance.  |
 | GAS | `i32` | - | Deducts gas from the instance. |
 | GAS_CONSUMED | - | `u64` | Returns the amount of gas comsumed in the instance. |
@@ -273,17 +201,17 @@ Context external modules enable Rusk VM to be context-aware, as well as being ca
 | BLOCK_HEIGHT | - | `u64` | Returns the current block height. |
 | PAYMENT_INFO | `ContractId` | `PaymentInfo`  | Returns the payment data |
 | QUERY | `ContractId; Query` | `ResultValue; CanonError` | An inter-contract call which doesn't mutate the sendee state. |
-| TRANSACT | `slf; ContractId; Transaction` | `ReturnValue; CanonError` | A inter-contract call which mutates the sendee state.|
+| TRANSACT | `ContractId; Transaction` | `ReturnValue; CanonError` | A inter-contract call which mutates the sendee state.|
 
 ## Memory
 
-Rusk VM feature a linear ephemeral memory with a standard Wasm memory page size of 64KB. GROWMEMORY opcode grows the memory by 64KB.
+Rusk VM feature a linear ephemeral memory with a standard Wasm memory page size of 64KB. GROWMEMORY opcode grows the memory by `n* 64KB`, where `n` is the input that the opcode takes.
 
 ## Storage
 
 The smart contract storage is offset-addressable persistent byte array.
 
-The smart contract state is comprised of a tuple of the bytecode offset and state offset, where the latter can change between transaction. After the application of the transaction to the state (if the transaction mutates the smart contract state), the tuple is updated with the new state offset.
+The smart contract state is comprised of a tuple of the bytecode offset and state offset, where the latter can change between transactions. After the application of the transaction to the state (if the transaction mutates the smart contract state), the tuple is updated with the new state offset.
 
 The model is illustrated below:
 
@@ -295,12 +223,12 @@ The model is illustrated below:
 
 ## Global State
 
-Global state is represented in a form of a Merklized Radix Trie, in which each leaf is represent a smart contract account.
+Global state is represented in a form of a Merklized Radix Trie, in which each leaf is represents an account.
 
 
 ## Serialization
 
-Rusk VM utilizes *rkyv* for handling the serialization/deserialization of FFI with the host as well as the transaction contents.
+Rusk VM utilizes [*rkyv*](https://crates.io/crates/rkyv) for handling the serialization/deserialization of FFI with the host as well as the transaction contents.
 
 The byte order is assumed to be little-endian.
 
